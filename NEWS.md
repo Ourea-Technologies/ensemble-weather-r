@@ -2,6 +2,17 @@
 
 * Targets the v1 contract as deployed (ensemble-weather-spec 8b85fea).
   Breaking, as 0.x allows.
+* Docs and examples follow the API's free coordinate allowance (KAN-3847): a
+  free API key gets 1,000 forecasts by coordinates per UTC calendar month,
+  then `429 MONTHLY_QUOTA_EXCEEDED`. The README quickstart now leads with
+  `examples/point_forecast.R`, a coordinate forecast with a free key from
+  `OUREA_API_KEY`, and keeps the anonymous named-location quickstart as the
+  no-signup path; `scripts/check-readme.R` checks both against their
+  examples. `examples/error_handling.R` shows `PRO_REQUIRED` on a Pro-only
+  option (`models = TRUE`) and recognises `MONTHLY_QUOTA_EXCEEDED` by the
+  `ensembleweather_error_rate_limited` condition's `code`; the stub API
+  refuses anonymous `models=true`. The `ew_get_point_forecast()` help no
+  longer says it needs a Pro key. No code change.
 * The coordinate functions follow the operation ids: `ew_forecast_at()` is
   `ew_get_point_forecast()`, `ew_current_at()` is `ew_get_point_current()`,
   `ew_alerts_at()` is `ew_get_point_alerts()` and `ew_nearby_at()` is

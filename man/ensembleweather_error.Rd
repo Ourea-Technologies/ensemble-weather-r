@@ -20,7 +20,8 @@ or HTTP 404 and 410.
 HTTP 400.
 \item \code{ensembleweather_error_outside_coverage}: \code{OUTSIDE_COVERAGE} (a 404;
 by code only).
-\item \code{ensembleweather_error_rate_limited}: \code{TOO_MANY_REQUESTS}, or HTTP 429.
+\item \code{ensembleweather_error_rate_limited}: \code{TOO_MANY_REQUESTS}, or HTTP 429
+(so also \code{MONTHLY_QUOTA_EXCEEDED}, by its status).
 \item \code{ensembleweather_error_unavailable}: \code{FORECAST_UNAVAILABLE}, \code{TIMEOUT},
 \code{INTERNAL_ERROR}, \code{DATABASE_ERROR}, \code{AUTH_UNAVAILABLE}, or HTTP 5xx.
 \item \code{ensembleweather_error_api}: any other HTTP error.

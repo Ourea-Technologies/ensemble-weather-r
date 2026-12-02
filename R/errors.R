@@ -14,7 +14,8 @@
 #'   HTTP 400.
 #' * `ensembleweather_error_outside_coverage`: `OUTSIDE_COVERAGE` (a 404;
 #'   by code only).
-#' * `ensembleweather_error_rate_limited`: `TOO_MANY_REQUESTS`, or HTTP 429.
+#' * `ensembleweather_error_rate_limited`: `TOO_MANY_REQUESTS`, or HTTP 429
+#'   (so also `MONTHLY_QUOTA_EXCEEDED`, by its status).
 #' * `ensembleweather_error_unavailable`: `FORECAST_UNAVAILABLE`, `TIMEOUT`,
 #'   `INTERNAL_ERROR`, `DATABASE_ERROR`, `AUTH_UNAVAILABLE`, or HTTP 5xx.
 #' * `ensembleweather_error_api`: any other HTTP error.
