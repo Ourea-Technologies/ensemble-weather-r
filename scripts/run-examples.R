@@ -26,7 +26,7 @@ on.exit(tools::pskill(as.integer(info[[2]])), add = TRUE)
 
 run <- function(example, key = "") {
   env <- c(paste0("OUREA_BASE_URL=", base_url), paste0("OUREA_API_KEY=", key))
-  cat("== ", basename(example), if (nzchar(key)) " (with a placeholder Pro key)", "\n", sep = "")
+  cat("== ", basename(example), if (nzchar(key)) " (with a placeholder key)", "\n", sep = "")
   status <- system2(rscript, shQuote(example), env = env)
   if (!identical(status, 0L)) {
     cat("FAILED: ", basename(example), " exited ", status, "\n", sep = "")

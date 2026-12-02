@@ -12,7 +12,8 @@ exactly what you mean with \code{\link[=tryCatch]{tryCatch()}} or \code{\link[rl
 \itemize{
 \item \code{ensembleweather_error_authentication}: \code{INVALID_API_KEY},
 \code{UNAUTHORIZED}, or HTTP 401.
-\item \code{ensembleweather_error_permission}: \code{PRO_REQUIRED}, or HTTP 403.
+\item \code{ensembleweather_error_permission}: \code{PRO_REQUIRED}, \code{PLUS_REQUIRED}
+(a Plus or Pro route, such as \code{\link[=ew_snow_trend]{ew_snow_trend()}}), or HTTP 403.
 \item \code{ensembleweather_error_not_found}: \code{LOCATION_NOT_FOUND}, \code{NOT_FOUND},
 or HTTP 404 and 410.
 \item \code{ensembleweather_error_invalid_request}: \code{BAD_REQUEST},
@@ -20,7 +21,8 @@ or HTTP 404 and 410.
 HTTP 400.
 \item \code{ensembleweather_error_outside_coverage}: \code{OUTSIDE_COVERAGE} (a 404;
 by code only).
-\item \code{ensembleweather_error_rate_limited}: \code{TOO_MANY_REQUESTS}, or HTTP 429.
+\item \code{ensembleweather_error_rate_limited}: \code{TOO_MANY_REQUESTS}, or HTTP 429
+(so also \code{MONTHLY_QUOTA_EXCEEDED}, by its status).
 \item \code{ensembleweather_error_unavailable}: \code{FORECAST_UNAVAILABLE}, \code{TIMEOUT},
 \code{INTERNAL_ERROR}, \code{DATABASE_ERROR}, \code{AUTH_UNAVAILABLE}, or HTTP 5xx.
 \item \code{ensembleweather_error_api}: any other HTTP error.
