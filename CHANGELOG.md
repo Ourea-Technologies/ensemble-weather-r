@@ -78,6 +78,18 @@ all 58 of its shared test vectors.
 - A location's `elevations` are `ElevationSummary` rows (`name`,
   `display_name`, `height`, `default`).
 
+- Docs and examples follow the API's free coordinate allowance (KAN-3847): a
+  free API key gets 1,000 forecasts by coordinates per UTC calendar month,
+  then `429 MONTHLY_QUOTA_EXCEEDED`. The README quickstart now leads with
+  `examples/point_forecast.R`, a coordinate forecast with a free key from
+  `OUREA_API_KEY`, and keeps the anonymous named-location quickstart as the
+  no-signup path; `scripts/check-readme.R` checks both against their
+  examples. `examples/error_handling.R` shows `PRO_REQUIRED` on a Pro-only
+  option (`models = TRUE`) and recognises `MONTHLY_QUOTA_EXCEEDED` by the
+  `ensembleweather_error_rate_limited` condition's `code`; the stub API
+  refuses anonymous `models=true`. The `ew_get_point_forecast()` help no
+  longer says it needs a Pro key.
+
 ### Removed (from the draft)
 
 - `ew_storm_reports()` and `ew_storm_report()`: storm reports are not in the

@@ -21,6 +21,10 @@
 * Canonical, edge-cacheable request URLs; keyless open routes; an in-memory
   `ETag` cache (or your own, such as `cachem`); retries that follow
   `Retry-After`; classed error conditions; `citation("ensembleweather")`.
+* Coordinate forecasts work with a free API key: 1,000 per UTC calendar
+  month, then `429 MONTHLY_QUOTA_EXCEEDED` (an
+  `ensembleweather_error_rate_limited` condition). The README quickstart
+  leads with one (KAN-3847).
 
 Thanks to everyone who reports a bug or sends a pull request: contributors
 are credited here by GitHub handle, release by release.

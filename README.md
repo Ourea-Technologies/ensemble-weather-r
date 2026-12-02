@@ -18,7 +18,45 @@ install.packages("ensembleweather")
 
 ## Quickstart
 
-No signup and no API key: anonymous calls use the Free tier.
+A forecast at any coordinates in the forecast domain (CONUS), with a free
+API key. Create an account at https://oureawx.com/register, then make a key
+at https://oureawx.com/account, and set it (for example in your
+`~/.Renviron`, so it never sits in a script):
+
+```sh
+export OUREA_API_KEY=ow_...
+```
+
+```r
+# A forecast at coordinates and an elevation, with a free API key. A free API
+# key gets 1,000 coordinate forecasts a month. Make one at
+# https://oureawx.com/account and set it as OUREA_API_KEY; without one this
+# example says so and exits 0.
+library(ensembleweather)
+
+api_key <- Sys.getenv("OUREA_API_KEY") # free API key, 1,000 coordinate forecasts a month
+if (!nzchar(api_key)) {
+  cat("point_forecast: set OUREA_API_KEY to your free API key to run this example.\n")
+  quit(status = 0)
+}
+
+client <- ew_client(api_key = api_key)
+forecast <- ew_get_point_forecast(45.3311, -121.6649, elevation_m = 1661, max_hours = 48, client = client)
+hours <- forecast$series$timeseries
+cat(sprintf("Forecast at %s (%s m), %d hours\n", forecast$location$name, forecast$location$elevation_m, nrow(hours)))
+print(hours[, c("valid_time", "temperature_p10", "temperature_p50", "temperature_p90")])
+```
+
+This is [`examples/point_forecast.R`](examples/point_forecast.R); CI runs it.
+A free key gets **1,000 forecasts by coordinates per UTC calendar month**.
+Past that, the call raises an `ensembleweather_error_rate_limited` condition
+with `code` `"MONTHLY_QUOTA_EXCEEDED"` (a `429`) until 00:00 UTC on the 1st;
+its `retry_after` is the seconds until then. A Pro key is unmetered.
+
+### No key: named locations
+
+No signup and no key: forecasts for named locations (ski areas, passes,
+towns) are open to anonymous calls at the Free tier.
 
 ```r
 # Quickstart: an anonymous forecast for Mt. Hood Meadows, with no API key.
@@ -58,14 +96,21 @@ forecast <- ew_get_point_forecast(45.3311, -121.6649, elevation_m = 1661)
 
 - **Anonymous** (no key): forecasts, current conditions and alerts for named
   locations at the Free tier, plus search and the catalog.
-- **Free key**: the same, with your own rate-limit budget.
+- **Free key**: the same, with your own rate-limit budget, plus 1,000
+  forecasts by coordinates (`ew_get_point_forecast()`) per UTC calendar
+  month, shared by the account's keys. Past that, `429
+  MONTHLY_QUOTA_EXCEEDED` until the month turns. A key on a Plus or Founder
+  account is a Free key for this allowance.
 - **Plus key**: adds the snow trend (`ew_snow_trend()`, each recent run's
   daily snowfall) and the members' plume detail.
-- **Pro key**: the 15-day horizon, forecasts and current conditions at any
-  coordinates (`ew_get_point_forecast()`, `ew_get_point_current()`), every
-  member's values, per-model statistics and past runs.
+- **Pro key**: the 15-day horizon, unmetered forecasts by coordinates,
+  current conditions and alerts at coordinates (`ew_get_point_current()`,
+  `ew_get_point_alerts()`), every member's values, per-model statistics and
+  past runs.
 
-See [pricing](https://oureawx.com/pricing). The key is sent only as
+Get a key: create an account at https://oureawx.com/register, then make a
+key at https://oureawx.com/account. See
+[pricing](https://oureawx.com/pricing). The key is sent only as
 `X-API-Key`, only to the API's own host, and never on the open routes
 (search, catalog detail, attribution, composition), so those share the edge cache with
 everyone; `ew_client(send_key_on_open_routes = TRUE)` attributes every
@@ -189,13 +234,13 @@ through untouched: an avalanche zone's `properties$forecast_url` stays
 
 | Example | Shows |
 |---|---|
-| [`quickstart.R`](examples/quickstart.R) | the program above, anonymous |
-| [`point_forecast.R`](examples/point_forecast.R) | a forecast at coordinates and an elevation (Pro key from `OUREA_API_KEY`) |
+| [`point_forecast.R`](examples/point_forecast.R) | the quickstart above: a forecast at coordinates and an elevation (free key from `OUREA_API_KEY`) |
+| [`quickstart.R`](examples/quickstart.R) | a named location, anonymous (no key) |
 | [`chance_of_snow.R`](examples/chance_of_snow.R) | several `prob` terms in one call, with windows and member counts |
 | [`storm_total.R`](examples/storm_total.R) | `totals` window distributions for precipitation and snowfall |
 | [`search_and_catalog.R`](examples/search_and_catalog.R) | search, then page through the catalog with the cursor |
 | [`current_and_alerts.R`](examples/current_and_alerts.R) | current conditions and active alerts for a location |
-| [`error_handling.R`](examples/error_handling.R) | catching an out-of-coverage error by its class, the keyless alternative to `PRO_REQUIRED`; reading rate-limit state |
+| [`error_handling.R`](examples/error_handling.R) | `PRO_REQUIRED` on a Pro-only option (`models = TRUE`), recognising `MONTHLY_QUOTA_EXCEEDED`, an out-of-coverage error by its class; reading rate-limit state |
 | [`units.R`](examples/units.R) | the same forecast in metric and imperial |
 | [`explore_and_season.R`](examples/explore_and_season.R) | ski areas ranked by the next 5 days' snow, then the leader's season to date |
 
@@ -207,8 +252,9 @@ with one class per category: `ensembleweather_error_authentication`,
 `_rate_limited`, `_unavailable`, `_connection` (no response at all),
 `_usage` (refused before sending) and `_unexpected_response`. API errors
 carry `status`, `code` (the API's string, verbatim), `request_id`, `doc_url`,
-`param` (on a 400 about one parameter), `nearest_location` (on a
-`PRO_REQUIRED` coordinate request near a named location) and `retry_after`:
+`param` (on a 400 about one parameter), `nearest_location` (on an anonymous
+coordinate request refused with `PRO_REQUIRED` near a named location) and
+`retry_after`:
 
 ```r
 tryCatch(
@@ -219,7 +265,8 @@ tryCatch(
 
 Connection errors, 429, 502, 503 and 504 are retried up to `max_retries`
 (default 2) with full-jitter backoff, honouring `Retry-After` (on 429, 503
-and 504) up to 60 s.
+and 504) up to 60 s. A longer `Retry-After`, such as the one on
+`MONTHLY_QUOTA_EXCEEDED`, is raised at once rather than waited out.
 Nothing else is retried. `ew_rate_limit(result)` (or `ew_rate_limit(client)`)
 returns the rate-limit state the server reported (`limit`, `remaining`,
 `reset`, `policy`); the package never hard-codes limits.

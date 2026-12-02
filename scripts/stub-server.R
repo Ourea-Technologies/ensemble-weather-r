@@ -86,6 +86,9 @@ route <- function(path, query, keyed) {
     if (!identical(parts[2:3], c("or", "mt-hood-meadows"))) {
       return(list(404L, error("LOCATION_NOT_FOUND", paste0("No location ", parts[[2]], "/", parts[[3]], "."))))
     }
+    if (identical(query$models, "true") && !keyed) {
+      return(list(403L, error("PRO_REQUIRED", "`models` requires a Pro subscription.")))
+    }
     return(list(200L, forecast(query)))
   }
   if (length(parts) == 4L && parts[[1]] == "locations" && parts[[4]] == "current") {

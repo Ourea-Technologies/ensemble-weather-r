@@ -3,7 +3,11 @@
 #' `ew_forecast()` gets the forecast for a named location, such as
 #' `"or/mt-hood-meadows"`, and works without an API key.
 #' `ew_get_point_forecast()` gets it for any coordinates (and optionally an
-#' elevation), which needs a Pro key.
+#' elevation), which needs an API key: a free key gets 1,000 of these per UTC
+#' calendar month, then `429 MONTHLY_QUOTA_EXCEEDED` (an
+#' `ensembleweather_error_rate_limited` condition whose `retry_after` is the
+#' seconds until 00:00 UTC on the 1st); a Pro key is unmetered. With no key
+#' the API answers `PRO_REQUIRED`.
 #'
 #' Every value is a distribution computed by the server from the full
 #' ensemble. The hourly series (`$series$timeseries`) has one row per hour
