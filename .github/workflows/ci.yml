@@ -73,6 +73,10 @@ jobs:
         with:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
+      # R CMD check validates the HTML manual with HTML Tidy, and notes its absence;
+      # the macOS runners have it, the Ubuntu ones do not.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tidy
       # One job also builds and checks the PDF manual, as CRAN does.
       - if: matrix.config.manual
         uses: r-lib/actions/setup-tinytex@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
